@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First Website</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #fce4ec;
+            padding: 50px;
+        }
+
+        h1 {
+            color: #e91e63;
+        }
+
+        button {
+            background: #e91e63;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Welcome to My Website!</h1>
+    <p>Ini website pertama saya.</p>
+    <button>Click Me</button>
+</body>
+</html>
