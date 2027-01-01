@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -7,18 +6,54 @@ if (!isset($_SESSION["user_id"]) || $_SESSION["role"] !== "student") {
     exit();
 }
 
+// DATABASE CONNECTION
+require_once __DIR__ . "/../config/database.php";
+
 $name = htmlspecialchars($_SESSION["name"]);
+$userId = (int) $_SESSION["user_id"];
+
+// COUNT AVAILABLE WASHING MACHINES
+$availableWashers = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM machines
+    WHERE machine_type = 'washer'
+    AND status = 'available'
+")->fetch_assoc()['total'];
+
+// COUNT AVAILABLE DRYERS
+$availableDryers = $conn->query("
+    SELECT COUNT(*) AS total
+    FROM machines
+    WHERE machine_type = 'dryer'
+    AND status = 'available'
+")->fetch_assoc()['total'];
+
+// COUNT STUDENT BOOKINGS
+$stmt = $conn->prepare("
+    SELECT COUNT(*)
+    FROM bookings
+    WHERE user_id = ?
+");
+
+$stmt->bind_param("i", $userId);
+$stmt->execute();
+$stmt->bind_result($myBookings);
+$stmt->fetch();
+$stmt->close();
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Student Dashboard | WASHWISE AI</title>
 
 <style>
+
 * {
     margin: 0;
     padding: 0;
@@ -32,6 +67,7 @@ body {
 }
 
 /* SIDEBAR */
+
 .sidebar {
     width: 250px;
     height: 100vh;
@@ -69,6 +105,7 @@ body {
 }
 
 /* MAIN CONTENT */
+
 .main {
     margin-left: 250px;
     padding: 35px;
@@ -102,6 +139,7 @@ body {
 }
 
 /* WELCOME */
+
 .welcome {
     background: linear-gradient(120deg, #087db5, #48c6e8);
     color: white;
@@ -120,6 +158,7 @@ body {
 }
 
 /* STATISTICS */
+
 .cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -151,6 +190,7 @@ body {
 }
 
 /* QUICK ACTIONS */
+
 .section-title {
     margin-bottom: 20px;
 }
@@ -194,7 +234,9 @@ body {
 }
 
 /* RESPONSIVE */
+
 @media(max-width: 800px) {
+
     .sidebar {
         width: 100%;
         height: auto;
@@ -210,18 +252,24 @@ body {
     .actions {
         grid-template-columns: 1fr;
     }
+
 }
+
 </style>
+
 </head>
 
 <body>
 
 <!-- SIDEBAR -->
+
 <div class="sidebar">
 
     <div class="logo">
+
         <img src="../assets/image/washwise-logo.webp"
              alt="WASHWISE AI Logo">
+
     </div>
 
     <a href="dashboard.php" class="active">
@@ -247,25 +295,34 @@ body {
 </div>
 
 <!-- MAIN CONTENT -->
+
 <div class="main">
 
     <div class="topbar">
 
         <div>
+
             <h2>Student Dashboard</h2>
+
             <p>Manage your laundry activities here.</p>
+
         </div>
 
         <div class="profile">
+
             👤 <?php echo $name; ?>
+
         </div>
 
     </div>
 
     <!-- WELCOME -->
+
     <div class="welcome">
 
-        <h2>Welcome back, <?php echo $name; ?>! 👋</h2>
+        <h2>
+            Welcome back, <?php echo $name; ?>! 👋
+        </h2>
 
         <p>
             Ready to make your laundry experience
@@ -275,34 +332,63 @@ body {
     </div>
 
     <!-- STATISTICS -->
+
     <div class="cards">
 
+        <!-- AVAILABLE WASHING MACHINES -->
+
         <div class="card">
+
             <div class="icon">🧺</div>
-            <h3>0</h3>
+
+            <h3>
+                <?php echo (int) $availableWashers; ?>
+            </h3>
+
             <p>Available Washing Machines</p>
+
         </div>
 
+        <!-- AVAILABLE DRYERS -->
+
         <div class="card">
+
             <div class="icon">🌪️</div>
-            <h3>0</h3>
+
+            <h3>
+                <?php echo (int) $availableDryers; ?>
+            </h3>
+
             <p>Available Dryers</p>
+
         </div>
 
+        <!-- MY BOOKINGS -->
+
         <div class="card">
+
             <div class="icon">📅</div>
-            <h3>0</h3>
+
+            <h3>
+                <?php echo (int) $myBookings; ?>
+            </h3>
+
             <p>My Bookings</p>
+
         </div>
 
     </div>
 
     <!-- QUICK ACTIONS -->
+
     <h2 class="section-title">Quick Actions</h2>
 
     <div class="actions">
 
+        <!-- LAUNDRY BOOKING -->
+
         <div class="action-card">
+
             <h3>🧺 Book Laundry</h3>
 
             <p>
@@ -313,9 +399,13 @@ body {
             <a href="../booking.php">
                 Book Now →
             </a>
+
         </div>
 
+        <!-- AI RECOMMENDATION -->
+
         <div class="action-card">
+
             <h3>🤖 AI Time Recommendation</h3>
 
             <p>
@@ -326,6 +416,7 @@ body {
             <a href="#">
                 Explore →
             </a>
+
         </div>
 
     </div>
@@ -333,4 +424,5 @@ body {
 </div>
 
 </body>
+
 </html>
